@@ -270,7 +270,7 @@ function home(){
   h+='<div class="strip">'+scene('g7')+HILLS+'</div>';
   h+='<div class="next"><div class="eyebrow">'+esc(NEXT.label)+'</div><h2>'+esc(NEXT.title)+'</h2><p>'+esc(NEXT.when)+'</p><a class="btn light" '+ext(NEXT.u)+'>'+esc(NEXT.btn)+'</a></div>';
   h+='<ul class="list">';
-  W.slice().reverse().forEach(function(w){
+  W.forEach(function(w){
     h+='<li><a class="week" href="#week-'+w.n+'"><div class="row"><span class="gi">'+ico(w.n)+'</span><div><div class="wk">Week '+w.n+' &middot; '+w.date+'</div><h3>'+esc(w.name)+'</h3><p>'+esc(w.line)+'</p></div><span class="chev" aria-hidden="true">&rsaquo;</span></div>'+chipsFor(w)+'</a></li>';
   });
   h+='</ul>';
