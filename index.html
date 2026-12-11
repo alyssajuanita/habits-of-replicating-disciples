@@ -373,13 +373,27 @@ function week(n){
   h+='<section><h2 class="t">Homework</h2>'+songHtml(w.n)+'<ol class="hw">'+w.hw.map(function(x){return '<li><b>'+esc(x.t)+'</b>'+(x.d?esc(x.d):'')+(x.u?'<br><a '+ext(x.u)+'>'+esc(x.ul||'Open')+' &#8599;</a>':'')+'</li>'}).join("")+'</ol></section>';
   h+='<section><h2 class="t">Memory verse</h2><div class="verse"><div class="ref">'+esc(w.verse.ref)+'</div><p>'+esc(w.verse.text)+'&rdquo;</p></div></section>';
   h+='</div><div class="side"><section><h2 class="t">Watch and listen</h2>';
-  if(w.media.length) h+='<div class="stack">'+w.media.map(function(m,i){return '<a class="media'+(i===0?' main':'')+'" '+ext(m.u)+'><span class="ico" aria-hidden="true">'+KI[m.k]+'</span><span>'+esc(m.t)+'<small>'+KS[m.k]+'</small></span></a>'}).join("")+'</div>';
-  else h+='<div class="empty">The recording for this week is not posted yet.</div>';
+  var LB='<a class="media main" href="#lesson-'+w.n+'"><span class="ico" aria-hidden="true">&#9776;</span><span>Read the lesson<small>Scripture, ideas and homework</small></span></a>';
+  if(w.media.length) h+='<div class="stack">'+LB+w.media.map(function(m,i){return '<a class="media'+''+'" '+ext(m.u)+'><span class="ico" aria-hidden="true">'+KI[m.k]+'</span><span>'+esc(m.t)+'<small>'+KS[m.k]+'</small></span></a>'}).join("")+'</div>';
+  else h+='<div class="stack">'+LB+'</div><div class="empty" style="margin-top:10px">The recording for this week is not posted yet.</div>';
   h+='</section><section><h2 class="t">Handouts</h2>'+linkList(w.handouts)+'</section>';
   var more=(w.deeper||[]).concat((w.videos||[]).map(function(v){return {t:v.t,u:v.u}}));
   if(more.length) h+='<section><h2 class="t">Go deeper</h2>'+linkList(more)+'</section>';
   h+='<section class="panel"><h2 class="t">Share what happened</h2><div class="stack"><a class="btn solid" '+ext(COMM)+'>Join the DMM Community</a><a class="btn line" '+ext(COACH)+'>Ask the AI Coach on WhatsApp</a></div></section>';
   h+='</div></div><div class="pager">'+(n>1?'<a class="btn line" href="#week-'+(n-1)+'">&lsaquo; Week '+(n-1)+'</a>':'<span></span>')+(n<W.length?'<a class="btn line" href="#week-'+(n+1)+'">Week '+(n+1)+' &rsaquo;</a>':'<a class="btn line" href="#">All weeks</a>')+'</div></div>';
+  return h;
+}
+
+function lesson(n){
+  var w=W[n-1]; if(!w) return home();
+  var h='<div class="band"><div class="wash a"></div><div class="wash b"></div>'+scene(WK_SCN[w.n])+'<div class="band-in"><div class="kicker">Lesson &middot; Week '+w.n+' of '+W.length+'</div><h1>'+esc(w.name)+'</h1><p>'+esc(w.line)+'</p></div>'+HILLS+'</div><div class="content" style="max-width:780px;margin:0 auto">';
+  h+='<section><h2 class="t">Scripture</h2><div class="verse"><div class="ref">'+esc(w.verse.ref)+'</div><p>'+esc(w.verse.text)+'&rdquo;</p></div></section>';
+  h+='<section><h2 class="t">The big ideas</h2><ul class="ideas">'+w.ideas.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ul></section>';
+  if(w.qs) h+='<section><h2 class="t">'+esc(w.qs.t)+'</h2><ol class="hw">'+w.qs.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ol></section>';
+  h+='<section><h2 class="t">Put it into practice</h2><ol class="hw">'+w.hw.map(function(x){return '<li><b>'+esc(x.t)+'</b>'+(x.d?esc(x.d):'')+(x.u?'<br><a '+ext(x.u)+'>'+esc(x.ul||'Open')+' &#8599;</a>':'')+'</li>'}).join("")+'</ol></section>';
+  var more=(w.deeper||[]).concat((w.videos||[]).map(function(v){return {t:v.t,u:v.u}}));
+  if(more.length) h+='<section><h2 class="t">Go deeper</h2>'+linkList(more)+'</section>';
+  h+='<div class="pager"><a class="btn line" href="#week-'+n+'">&lsaquo; Back to Week '+n+'</a>'+(n<W.length?'<a class="btn line" href="#lesson-'+(n+1)+'">Lesson '+(n+1)+' &rsaquo;</a>':'<a class="btn line" href="#">All weeks</a>')+'</div></div>';
   return h;
 }
 
@@ -398,9 +412,9 @@ function search(q){
 }
 
 var qi=document.getElementById("q");
-function view(){var m=/^#week-(\d+)$/.exec(location.hash||"");return m?week(+m[1]):home()}
+function view(){var m=/^#week-(\d+)$/.exec(location.hash||""),l=/^#lesson-(\d+)$/.exec(location.hash||"");return m?week(+m[1]):l?lesson(+l[1]):home()}
 function render(){
-  var m=/^#week-(\d+)$/.exec(location.hash||"");
+  var m=/^#(?:week|lesson)-(\d+)$/.exec(location.hash||"");
   document.getElementById("nav").innerHTML=navHtml(m?+m[1]:0);
   document.getElementById("app").innerHTML=view();
   qi.value="";window.scrollTo(0,0);
