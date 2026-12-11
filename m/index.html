@@ -329,8 +329,9 @@ function week(n){
   var h='<div class="bar"><a class="back" href="#"><span aria-hidden="true">&lsaquo;</span> All weeks</a></div>';
   h+='<div class="hero"><div class="gi">'+ico(w.n)+'</div><div class="wk">Week '+w.n+' &middot; '+w.date+'</div><h1>'+esc(w.name)+'</h1><p>'+esc(w.line)+'</p></div>';
   h+='<section><h2>Watch and listen</h2>';
-  if(w.media.length){h+='<div class="stack">'+w.media.map(function(m){return '<a class="media" '+ext(m.u)+'><span class="ico" aria-hidden="true">'+KI[m.k]+'</span><span>'+esc(m.t)+'<small>'+KS[m.k]+'</small></span></a>'}).join("")+'</div>'}
-  else h+='<div class="empty">The recording for this week is not posted yet.</div>';
+  var LB='<a class="media" href="#lesson-'+w.n+'"><span class="ico" aria-hidden="true">&#9776;</span><span>Read the lesson<small>Scripture, ideas and homework</small></span></a>';
+  if(w.media.length){h+='<div class="stack">'+LB+w.media.map(function(m){return '<a class="media" '+ext(m.u)+'><span class="ico" aria-hidden="true">'+KI[m.k]+'</span><span>'+esc(m.t)+'<small>'+KS[m.k]+'</small></span></a>'}).join("")+'</div>'}
+  else h+='<div class="stack">'+LB+'</div><div class="empty" style="margin-top:10px">The recording for this week is not posted yet.</div>';
   h+='</section>';
   h+='<section><h2>Key ideas</h2><ul class="plain">'+w.ideas.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ul></section>';
   if(w.qs) h+='<section><h2>'+esc(w.qs.t)+'</h2><ol class="hw">'+w.qs.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ol></section>';
@@ -344,9 +345,23 @@ function week(n){
   return h;
 }
 
+function lesson(n){
+  var w=W[n-1]; if(!w) return home();
+  var h='<div class="bar"><a class="back" href="#week-'+n+'"><span aria-hidden="true">&lsaquo;</span> Week '+n+'</a></div>';
+  h+='<div class="hero"><div class="gi">'+ico(w.n)+'</div><div class="wk">Lesson &middot; Week '+w.n+'</div><h1>'+esc(w.name)+'</h1><p>'+esc(w.line)+'</p></div>';
+  h+='<section><h2>Scripture</h2><div class="verse"><div class="eyebrow">'+esc(w.verse.ref)+'</div><p>&ldquo;'+esc(w.verse.text)+'&rdquo;</p></div></section>';
+  h+='<section><h2>The big ideas</h2><ul class="plain">'+w.ideas.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ul></section>';
+  if(w.qs) h+='<section><h2>'+esc(w.qs.t)+'</h2><ol class="hw">'+w.qs.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ol></section>';
+  h+='<section><h2>Put it into practice</h2><ol class="hw">'+w.hw.map(function(x){return '<li><b>'+esc(x.t)+'</b>'+(x.d?esc(x.d):'')+(x.u?'<br><a '+ext(x.u)+'>'+esc(x.ul||'Open')+' &#8599;</a>':'')+'</li>'}).join("")+'</ol></section>';
+  var more=(w.deeper||[]).concat((w.videos||[]).map(function(v){return {t:v.t,u:v.u}}));
+  if(more.length) h+='<section><h2>Go deeper</h2>'+linkList(more)+'</section>';
+  h+='<div class="pager"><a class="btn line" href="#week-'+n+'">&lsaquo; Back to Week '+n+'</a>'+(n<W.length?'<a class="btn line" href="#lesson-'+(n+1)+'">Lesson '+(n+1)+' &rsaquo;</a>':'<a class="btn line" href="#">All weeks</a>')+'</div>';
+  return h;
+}
+
 function render(){
-  var m=/^#week-(\d+)$/.exec(location.hash||"");
-  document.getElementById("app").innerHTML=m?week(+m[1]):home();
+  var m=/^#week-(\d+)$/.exec(location.hash||""),l=/^#lesson-(\d+)$/.exec(location.hash||"");
+  document.getElementById("app").innerHTML=m?week(+m[1]):l?lesson(+l[1]):home();
   window.scrollTo(0,0);
   var t=document.getElementById("th");
   if(t)t.onclick=function(){
